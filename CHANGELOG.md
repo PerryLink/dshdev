@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-21
+
+### Changed
+
+- Publish the npm package under the scoped name `@perrylink/dshdev`; the unscoped `dshdev` name is rejected by npm as too similar to the existing `dsh-dev` package.
+- No CLI behavior changes.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

@@ -4,9 +4,11 @@ Zero-dependency developer CLI for DeepSeek Harness (DSH) plugins — the single 
 
 > Community tool, not affiliated with DeepSeek.
 
-## Status (0.1.0)
+## Status (0.1.1)
 
-Early prototype. The package, binary and repository are named `dshdev` to avoid the occupied `dsh-dev` npm name and the existing `dsh-dev` binary shipped by `dsh-plugin-dev`.
+Early prototype. The binary and repository are named `dshdev`; the npm package is published under the `@perrylink` scope as `@perrylink/dshdev` because the unscoped name collides with the existing `dsh-dev` package on npm and the `dsh-dev` binary shipped by `dsh-plugin-dev`.
+
+npm: https://www.npmjs.com/package/@perrylink/dshdev
 
 | Command | Status |
 | :--- | :--- |
@@ -21,8 +23,8 @@ Early prototype. The package, binary and repository are named `dshdev` to avoid 
 ## Install
 
 ```sh
-npx dshdev --help
-npm install -g dshdev
+npx @perrylink/dshdev --help
+npm install -g @perrylink/dshdev
 ```
 
 ## Usage

@@ -25,8 +25,8 @@ test('dshdev --version prints package version', async () => {
   const code = await runCli(['--version', '--json'], cap.io);
   assert.equal(code, 0);
   const parsed = JSON.parse(cap.stdout.join('\n'));
-  assert.equal(parsed.name, 'dshdev');
-  assert.equal(parsed.version, '0.1.0');
+  assert.equal(parsed.name, '@perrylink/dshdev');
+  assert.equal(parsed.version, '0.1.1');
 });
 
 test('dshdev migrations --json lists all 7 consolidated legacy packages', async () => {
