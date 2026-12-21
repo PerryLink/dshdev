@@ -1,0 +1,53 @@
+{
+  "name": "dshdev",
+  "version": "0.1.0",
+  "description": "Zero-dependency developer CLI for DeepSeek Harness plugins: preflight checks and the legacy toolchain migration map today; init, clinic, score and codemod are being migrated.",
+  "type": "module",
+  "main": "./src/cli.mjs",
+  "bin": {
+    "dshdev": "./bin/dshdev.mjs"
+  },
+  "exports": {
+    ".": "./src/cli.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.9.0 <25"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cli",
+    "devtools",
+    "preflight",
+    "scaffold",
+    "diagnostics",
+    "codemod"
+  ],
+  "author": "PerryLink",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerryLink/dshdev.git"
+  },
+  "homepage": "https://github.com/PerryLink/dshdev#readme",
+  "bugs": {
+    "url": "https://github.com/PerryLink/dshdev/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --test tests/*.test.mjs"
+  }
+}
