@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2] - 2026-12-21
+
+### Changed
+
+- Renamed the npm package from `@perrylink/dshdev` to the unscoped name `dsh-plugin-devtools`.
+- No CLI behavior changes.
+
 ## [0.1.1] - 2026-12-21
 
 ### Changed

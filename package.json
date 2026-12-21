@@ -1,6 +1,6 @@
 {
-  "name": "@perrylink/dshdev",
-  "version": "0.1.1",
+  "name": "dsh-plugin-devtools",
+  "version": "0.1.2",
   "description": "Zero-dependency developer CLI for DeepSeek Harness plugins: preflight checks and the legacy toolchain migration map today; init, clinic, score and codemod are being migrated.",
   "type": "module",
   "main": "./src/cli.mjs",

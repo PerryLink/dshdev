@@ -49,7 +49,20 @@ jobs:
       # slsa-framework/slsa-github-generator was archived on 2026-12-02; if targeting
       # 10/10, use slsa-framework/actions (attest_actions.yml) to attach .intoto.jsonl.
 
+      - name: Check whether the package exists yet
+        id: npm_exists
+        shell: bash
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          if npm view "$name" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::npm package $name does not exist yet; skipping publish. Bootstrap it once and configure Trusted Publishing."
+          fi
+
       - name: Publish package with npm OIDC provenance (no NPM_TOKEN required)
+        if: steps.npm_exists.outputs.exists == 'true'
         # Prerequisite: configure npmjs.com Trusted Publisher matching this exact
         # workflow filename (release-oidc.yml) and environment (npm-publish).
         # First publish must occur within 2 days of Trusted Publisher setup.
