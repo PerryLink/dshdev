@@ -26,7 +26,7 @@ test('dshdev --version prints package version', async () => {
   assert.equal(code, 0);
   const parsed = JSON.parse(cap.stdout.join('\n'));
   assert.equal(parsed.name, 'dsh-plugin-devtools');
-  assert.equal(parsed.version, '0.1.2');
+  assert.equal(parsed.version, '0.1.3');
 });
 
 test('dshdev migrations --json lists all 7 consolidated legacy packages', async () => {

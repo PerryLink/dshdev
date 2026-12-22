@@ -8,7 +8,7 @@ Zero-dependency developer CLI for DeepSeek Harness (DSH) plugins — the single 
 > npm total downloads: **307** (2026-12-21 to 2026-12-21, [official API](https://api.npmjs.org/downloads/point/2026-12-21:2026-12-21/dsh-plugin-devtools); raw npm count incl. CI/mirrors/bots)
 <!-- /automd:npm-downloads -->
 
-## Status (0.1.2)
+## Status (0.1.3)
 
 Early prototype. The binary and repository are named `dshdev`; the npm package is published as `dsh-plugin-devtools` (the unscoped name `dshdev` collides with the existing `dsh-dev` package under npm's punctuation-normalized naming rule).
 
