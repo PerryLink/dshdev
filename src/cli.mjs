@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runAiTasteCheck } from './ai-taste.mjs';
+import { runClinic, runEvidenceMatrix } from './clinic.mjs';
+import { runCodemodScan } from './codemod.mjs';
+import { runInit } from './init.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PKG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
@@ -10,16 +14,17 @@ export const LEGACY_MIGRATION_MAP = [
   { legacy: 'dsh-plugin-ready', command: 'dshdev preflight', role: 'Static Format 1 & supply-chain preflight' },
   { legacy: 'dsh-plugin-tools', command: 'dshdev tools', role: 'List and diagnose installed DSH dev tools' },
   { legacy: 'dsh-scaffold', command: 'dshdev init --with-seams', role: 'Shared provider seam & gate templates' },
-  { legacy: 'dsh-score', command: 'dshdev score', role: 'Multi-dimensional plugin quality scoring' },
-  { legacy: 'dsh-clinic', command: 'dshdev clinic', role: 'Static + headless sandbox smoke detector' },
+  { legacy: 'dsh-score', command: 'dshdev score', role: 'Neutral multi-dimensional mechanical evidence matrix' },
+  { legacy: 'dsh-clinic', command: 'dshdev clinic', role: 'Static contract & AI Taste diagnostic' },
   { legacy: 'dsh-codemod', command: 'dshdev codemod', role: 'Upgrade corridor scanner & migration helper' },
 ];
 
 const SUBCOMMANDS = {
   init: 'Scaffold a new DSH plugin bundle with Format 1 manifest & bilingual locale',
   preflight: 'Run Format 1 manifest, AEO 300-char, icon, and 2026 supply-chain checks',
-  clinic: 'Run static contract checks and headless smoke diagnostics',
-  score: 'Compute multi-dimensional quality evidence report',
+  'ai-taste': 'Run AT-01..AT-09 author-side mechanical checks (no score, no ranking)',
+  clinic: 'Run static contract, AI Taste, and upgrade-corridor diagnostics',
+  score: 'Emit neutral mechanical evidence matrix (zero aggregate score/ranking)',
   codemod: 'Scan peer/host version bands and print migration corridor guidance',
   tools: 'List consolidated developer toolchain status',
   migrations: 'Show legacy package -> dshdev subcommand mapping table',
@@ -122,15 +127,72 @@ export async function runCli(argv = [], io = { out: (s) => console.log(s), err: 
     return result.ok ? 0 : 1;
   }
 
-  if (SUBCOMMANDS[cmd]) {
-    const payload = {
-      command: cmd,
-      status: 'not-implemented',
-      dryRun,
-      note: `The "${cmd}" subcommand is not implemented yet in dshdev v${PKG.version}. See https://github.com/PerryLink/dshdev for progress.`,
-    };
-    io.out(jsonMode ? JSON.stringify(payload, null, 2) : payload.note);
-    return 2;
+  if (cmd === 'ai-taste') {
+    const targetDir = path.resolve(positional[1] || process.cwd());
+    const report = runAiTasteCheck(targetDir);
+    if (jsonMode) {
+      io.out(JSON.stringify(report, null, 2));
+    } else {
+      io.out(`[${report.ok ? 'PASS' : 'FAIL'}] AI Taste (${report.packageName || targetDir})`);
+      for (const r of report.results) {
+        io.out(`  - ${r.status.toUpperCase().padEnd(10)} [${r.id}] ${r.message}`);
+      }
+    }
+    return report.ok ? 0 : 1;
+  }
+
+  if (cmd === 'init') {
+    const pluginName = positional[1];
+    const parentDir = positional[2] ? path.resolve(positional[2]) : process.cwd();
+    const res = runInit(pluginName, { parentDir, dryRun });
+    if (jsonMode) {
+      io.out(JSON.stringify(res, null, 2));
+    } else if (res.ok) {
+      io.out(`[${dryRun ? 'DRY-RUN' : 'CREATED'}] ${res.name} -> ${res.targetDir} (${res.files.length} files)`);
+    } else {
+      io.err(res.error);
+    }
+    return res.ok ? 0 : 1;
+  }
+
+  if (cmd === 'codemod') {
+    const targetDir = path.resolve(positional[1] || process.cwd());
+    const res = runCodemodScan(targetDir, { dryRun: true });
+    if (jsonMode) {
+      io.out(JSON.stringify(res, null, 2));
+    } else {
+      io.out(`[${res.ok ? 'PASS' : 'FAIL'}] codemod scan (${res.packageName || targetDir}): ${res.recommendations.length} note(s)`);
+      for (const rec of res.recommendations) {
+        io.out(`  - ${rec.severity.toUpperCase()} [${rec.code}] ${rec.message}`);
+      }
+    }
+    return res.ok ? 0 : 1;
+  }
+
+  if (cmd === 'clinic') {
+    const targetDir = path.resolve(positional[1] || process.cwd());
+    const res = runClinic(targetDir, { dryRun });
+    if (jsonMode) {
+      io.out(JSON.stringify(res, null, 2));
+    } else {
+      io.out(`[${res.ok ? 'PASS' : 'FAIL'}] clinic (${res.packageName || targetDir})`);
+      for (const c of res.checks) {
+        io.out(`  - ${c.status.toUpperCase().padEnd(6)} [${c.id}] ${c.message}`);
+      }
+    }
+    return res.ok ? 0 : 1;
+  }
+
+  if (cmd === 'score') {
+    const targetDir = path.resolve(positional[1] || process.cwd());
+    const res = runEvidenceMatrix(targetDir);
+    if (jsonMode) {
+      io.out(JSON.stringify(res, null, 2));
+    } else {
+      io.out(`[${res.ok ? 'PASS' : 'FAIL'}] mechanical evidence matrix (${res.packageName || targetDir}, no aggregate score)`);
+      io.out(`  facts: ${JSON.stringify(res.facts)}`);
+    }
+    return res.ok ? 0 : 1;
   }
 
   io.err(`Unknown command: ${cmd}. Run "dshdev --help" for usage.`);
