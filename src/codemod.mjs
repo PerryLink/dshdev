@@ -68,6 +68,66 @@ export function runCodemodScan(targetDir, { dryRun = true } = {}) {
     });
   }
 
+  // ── DSH 0.4.0-alpha.1 static upgrade-corridor checks ───────────────────
+  if (dshRange && (String(dshRange).includes('<0.4.0-0') || String(dshRange).includes('<0.4.0'))) {
+    recommendations.push({
+      code: 'DSH_040_ENGINES_CEILING',
+      severity: 'info',
+      message: `engines.dsh ("${dshRange}") blocks DSH 0.4.0-alpha.1+; widen or ship a next dist-tag after 0.4.0 verification.`,
+    });
+  }
+  if (rawPkg.includes('@deepseek-ai/dsh-agent-tool-presentation')) {
+    recommendations.push({
+      code: 'DSH_040_REMOVED_TOOL_PRESENTATION',
+      severity: 'error',
+      message: 'Remove @deepseek-ai/dsh-agent-tool-presentation (removed in DSH 0.4.0-alpha.1); mount dsh-tool-registry-native or dsh-tool-registry-ptc directly.',
+    });
+  }
+
+  const scanDirs = ['src', 'lib', 'plugin'].map((d) => path.join(targetDir, d)).filter((d) => fs.existsSync(d));
+  const rootEntries = ['index.js', 'index.mjs', 'index.ts'].map((f) => path.join(targetDir, f)).filter((f) => fs.existsSync(f));
+  const filesToScan = [...rootEntries];
+  for (const sd of scanDirs) {
+    const stack = [sd];
+    while (stack.length > 0 && filesToScan.length < 200) {
+      const cur = stack.pop();
+      for (const ent of fs.readdirSync(cur, { withFileTypes: true })) {
+        if (ent.name === 'node_modules' || ent.name === 'dist' || ent.name === 'coverage') continue;
+        const full = path.join(cur, ent.name);
+        if (ent.isDirectory()) stack.push(full);
+        else if (/\.(?:[cm]?[jt]s|tsx|jsx)$/.test(ent.name)) filesToScan.push(full);
+      }
+    }
+  }
+
+  const seenCodes = new Set();
+  const pushOnce = (code, severity, message) => {
+    if (seenCodes.has(code)) return;
+    seenCodes.add(code);
+    recommendations.push({ code, severity, message });
+  };
+
+  for (const f of filesToScan) {
+    let text = '';
+    try { text = fs.readFileSync(f, 'utf8'); } catch { continue; }
+    const rel = path.relative(targetDir, f);
+    if (text.includes('agent/request-error')) {
+      pushOnce('DSH_040_AGENT_REQUEST_FINISH', 'error', `${rel}: agent/request-error was replaced by agent/request-finish in DSH 0.4.0-alpha.1.`);
+    }
+    if (/\bctx\.(?:on|once)\s*\([^;\n]{1,200},\s*(?:true|false)\s*\)/.test(text)) {
+      pushOnce('DSH_040_EVENT_OPTIONS_ONLY', 'error', `${rel}: ctx.on()/ctx.once() only accept an EventOptions object in DSH 0.4.0-alpha.1 (replace boolean 3rd arg with { prepend: true }).`);
+    }
+    if (/\b(?:agentCarrier|parentAgentOptionsForDelegation)\b/.test(text)) {
+      pushOnce('DSH_040_REMOVED_AGENT_DELEGATION', 'error', `${rel}: agentCarrier / parentAgentOptionsForDelegation were removed in DSH 0.4.0-alpha.1.`);
+    }
+    if (/\boutputSchema\b/.test(text) && /\bsubagents\b/.test(text)) {
+      pushOnce('DSH_040_REMOVED_SUBAGENT_STRUCTURED', 'warn', `${rel}: subagent structured-output protocol (outputSchema) was removed in DSH 0.4.0-alpha.1; parse the child final reply instead.`);
+    }
+    if (/(?:ctx\.get|ctx\.inject)\s*\(\s*\[?\s*['"][a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+['"]/.test(text)) {
+      pushOnce('DSH_040_SERVICE_KEY_COLON', 'warn', `${rel}: Cordis associated service key separator changed from "." to ":" in DSH 0.4.0-alpha.1.`);
+    }
+  }
+
   return {
     ok: !recommendations.some((r) => r.severity === 'error'),
     target: targetDir,
