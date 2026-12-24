@@ -1,6 +1,6 @@
 /**
  * Zero-dependency Format 1 DSH plugin scaffolder (`dshdev init`).
- * Enforces: zero postinstall, Node >=24.9.0 <25, DSH >=0.3.0-rc.4 <0.4.0-0,
+ * Enforces: zero postinstall, Node >=24.9.0 <25, DSH >=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0,
  * LF .gitattributes, bilingual locale/zh.json & locale/en.json.
  */
 
@@ -36,7 +36,7 @@ export function runInit(name, { parentDir = process.cwd(), dryRun = false } = {}
         files: ['index.mjs', 'cordis.patch.yml', 'locale/*.json', 'README.md', 'LICENSE'],
         engines: {
           node: '>=24.9.0 <25',
-          dsh: '>=0.3.0-rc.4 <0.4.0-0',
+          dsh: '>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0',
         },
         dsh: {
           manifestVersion: 1,

@@ -22,7 +22,7 @@ export function runCodemodScan(targetDir, { dryRun = true } = {}) {
     recommendations.push({
       code: 'ADD_ENGINES_DSH',
       severity: 'warn',
-      message: 'Add engines.dsh: ">=0.3.0-rc.4 <0.4.0-0" for Format 1 compatibility.',
+      message: 'Add engines.dsh: ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0" for Format 1 compatibility.',
     });
   } else if (!String(dshRange).includes('0.3.0-rc.4') && !String(dshRange).includes('0.4')) {
     recommendations.push({
