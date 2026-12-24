@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [0.2.0] - 2026-12-24
+
+### Changed
+
+- feat(codemod): add DSH_040_* static upgrade-corridor rules
+- feat(dshdev): wire init, ai-taste, clinic, score, and codemod subcommands
+
 ## [0.1.3] - 2026-12-23
 
 - Maintenance release: sync the latest repository state, metadata and documentation.
